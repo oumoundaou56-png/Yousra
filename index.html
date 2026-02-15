@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Géo - Habiter un désert chaud : Arabie Saoudite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #f39c12 0%, #e74c3c 50%, #d35400 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        overflow-x: hidden;
+    }
+
+    .container {
+        max-width: 900px;
+        width: 100%;
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .screen {
+        display: none;
+        animation: slideIn 0.5s ease-out;
+    }
+
+    .screen.active {
+        display: block;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    /* Écran d'accueil */
+    .welcome-screen {
+        background: white;
+        border-radius: 30px;
+        padding: 60px 40px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+        font-family: 'Fredoka', cursive;
+        font-size: 3em;
+        color: #e74c3c;
+        margin-bottom: 15px;
+        text-shadow: 3px 3px 0px rgba(231, 76, 60, 0.2);
+    }
+
+    .subtitle {
+        font-size: 1.4em;
+        color: #555;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .emoji {
+        font-size: 4em;
+        margin: 20px 0;
+        animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .start-btn {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+        color: white;
+        border: none;
+        padding: 20px 50px;
+        font-size: 1.5em;
+        font-weight: 700;
+        border-radius: 50px;
+        cursor: pointer;
+        margin-top: 30px;
+        font-family: 'Fredoka', cursive;
+        box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+        transition: all 0.3s ease;
+    }
+
+    .start-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(231, 76, 60, 0.6);
+    }
+
+    /* Écran de quiz */
+    .quiz-screen {
+        background: white;
+        border-radius: 30px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .progress-bar {
+        background: #f0f0f0;
+        height: 12px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        background: linear-gradient(90deg, #f39c12, #e74c3c);
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.5s ease;
+    }
+
+    .question-number {
+        color: #e74c3c;
+        font-size: 1.2em;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .question {
+        font-family: 'Fredoka', cursive;
+        font-size: 2em;
+        color: #2c3e50;
+        margin-bottom: 30px;
+        line-height: 1.3;
+    }
+
+    .answers {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .answer-btn {
+        background: white;
+        border: 4px solid #ecf0f1;
+        padding: 25px;
+        font-size: 1.2em;
+        font-weight: 600;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #2c3e50;
+        font-family: 'Poppins', sans-serif;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .answer-btn:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, transparent 0%, rgba(243, 156, 18, 0.1) 100%);
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .answer-btn:hover:before {
+        transform: translateX(0);
+    }
+
+    .answer-btn:hover {
+        transform: translateY(-5px);
+        border-color: #f39c12;
+        box-shadow: 0 10px 25px rgba(243, 156, 18, 0.3);
+    }
+
+    .answer-btn.correct {
+        background: #2ecc71;
+        border-color: #27ae60;
+        color: white;
+        animation: correctPulse 0.6s ease;
+    }
+
+    .answer-btn.incorrect {
+        background: #e74c3c;
+        border-color: #c0392b;
+        color: white;
+        animation: shake 0.5s ease;
+    }
+
+    @keyframes correctPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+
+    .answer-btn:disabled {
+        cursor: not-allowed;
+    }
+
+    /* Écran de résultats */
+    .results-screen {
+        background: white;
+        border-radius: 30px;
+        padding: 60px 40px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .trophy {
+        font-size: 6em;
+        margin: 20px 0;
+        animation: rotate 3s ease-in-out infinite;
+    }
+
+    @keyframes rotate {
+        0%, 100% { transform: rotate(-10deg); }
+        50% { transform: rotate(10deg); }
+    }
+
+    .score {
+        font-family: 'Fredoka', cursive;
+        font-size: 3.5em;
+        color: #e74c3c;
+        margin: 20px 0;
+    }
+
+    .message {
+        font-size: 1.5em;
+        color: #555;
+        margin: 20px 0;
+        font-weight: 600;
+    }
+
+    .restart-btn {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        border: none;
+        padding: 18px 45px;
+        font-size: 1.3em;
+        font-weight: 700;
+        border-radius: 50px;
+        cursor: pointer;
+        margin-top: 20px;
+        font-family: 'Fredoka', cursive;
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        transition: all 0.3s ease;
+    }
+
+    .restart-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(52, 152, 219, 0.6);
+    }
+
+    .explanation {
+        background: #fff9e6;
+        border-left: 5px solid #f39c12;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 10px;
+        text-align: left;
+        display: none;
+        animation: slideDown 0.5s ease;
+    }
+
+    .explanation.show {
+        display: block;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            max-height: 0;
+        }
+        to {
+            opacity: 1;
+            max-height: 500px;
+        }
+    }
+
+    .explanation-title {
+        color: #f39c12;
+        font-weight: 700;
+        margin-bottom: 10px;
+        font-size: 1.1em;
+    }
+
+    .explanation-text {
+        color: #555;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+        h1 {
+            font-size: 2em;
+        }
+        
+        .question {
+            font-size: 1.5em;
+        }
+        
+        .answers {
+            grid-template-columns: 1fr;
+        }
+        
+        .answer-btn {
+            padding: 20px;
+            font-size: 1.1em;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <!-- Écran d'accueil -->
+        <div class="screen active welcome-screen">
+            <h1>Quiz Géographie</h1>
+            <div class="subtitle">Habiter un désert chaud</div>
+            <div class="subtitle" style="font-size: 1.1em; color: #e74c3c;">🇸🇦 Arabie Saoudite 🇸🇦</div>
+            <div class="emoji">🏜️</div>
+            <p style="font-size: 1.1em; color: #777; margin: 20px 0;">
+                Teste tes connaissances sur la vie dans les déserts chauds !<br>
+                10 questions t'attendent 🚀
+            </p>
+            <button class="start-btn" onclick="startQuiz()">C'est parti ! 🎯</button>
+        </div>
+
+```
+    <!-- Écran de quiz -->
+    <div class="screen quiz-screen">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <div class="question-number" id="questionNumber"></div>
+        <div class="question" id="question"></div>
+        <div class="answers" id="answers"></div>
+        <div class="explanation" id="explanation">
+            <div class="explanation-title">💡 Le savais-tu ?</div>
+            <div class="explanation-text" id="explanationText"></div>
+        </div>
+    </div>
+
+    <!-- Écran de résultats -->
+    <div class="screen results-screen">
+        <div class="trophy">🏆</div>
+        <h1>Bravo !</h1>
+        <div class="score" id="finalScore"></div>
+        <div class="message" id="message"></div>
+        <button class="restart-btn" onclick="location.reload()">Recommencer 🔄</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "Quel est le plus grand désert chaud du monde ?",
+            answers: ["Le Sahara", "Le désert d'Arabie", "Le désert de Gobi", "Le Kalahari"],
+            correct: 0,
+            explanation: "Le Sahara, situé en Afrique du Nord, est le plus grand désert chaud du monde avec environ 9 millions de km². Le désert d'Arabie est le deuxième plus grand désert chaud."
+        },
+        {
+            question: "Quelle est la capitale de l'Arabie Saoudite ?",
+            answers: ["Dubaï", "Riyad", "Djeddah", "La Mecque"],
+            correct: 1,
+            explanation: "Riyad est la capitale de l'Arabie Saoudite et sa plus grande ville. Elle se situe en plein cœur du désert et compte plus de 7 millions d'habitants."
+        },
+        {
+            question: "Comment appelle-t-on les habitants nomades du désert ?",
+            answers: ["Les Berbères", "Les Bédouins", "Les Touaregs", "Les Sahraouis"],
+            correct: 1,
+            explanation: "Les Bédouins sont des nomades du désert d'Arabie. Ils se déplacent avec leurs troupeaux à la recherche d'eau et de pâturages. Aujourd'hui, beaucoup sont devenus sédentaires."
+        },
+        {
+            question: "Quelle ressource naturelle a enrichi l'Arabie Saoudite ?",
+            answers: ["L'or", "Le pétrole", "Les diamants", "Le gaz naturel"],
+            correct: 1,
+            explanation: "Le pétrole est la principale richesse de l'Arabie Saoudite. Le pays possède les deuxièmes plus grandes réserves de pétrole au monde et est le premier exportateur mondial."
+        },
+        {
+            question: "Quel problème majeur rencontrent les habitants du désert ?",
+            answers: ["Le manque d'eau", "Le froid extrême", "Les inondations", "Les tremblements de terre"],
+            correct: 0,
+            explanation: "Le manque d'eau est le principal défi dans les déserts chauds. Il pleut très rarement (moins de 100 mm par an). L'Arabie Saoudite utilise des usines de dessalement pour transformer l'eau de mer en eau douce."
+        },
+        {
+            question: "Comment s'appelle la tente traditionnelle des Bédouins ?",
+            answers: ["L'igloo", "Le tipi", "La yourte", "La tente noire"],
+            correct: 3,
+            explanation: "La tente noire (ou 'beit al-sha'ar', maison de poils) est faite de poils de chèvre tissés. Elle protège de la chaleur le jour et garde la chaleur la nuit. Elle est facile à démonter pour les déplacements."
+        },
+        {
+            question: "Quelle ville saoudienne est la plus importante pour les musulmans ?",
+            answers: ["Riyad", "Djeddah", "La Mecque", "Médine"],
+            correct: 2,
+            explanation: "La Mecque est la ville la plus sacrée de l'islam. Tous les musulmans du monde se tournent vers elle pour prier. Des millions de pèlerins viennent chaque année pour le pèlerinage (le Hajj)."
+        },
+        {
+            question: "Quel animal est particulièrement adapté à la vie dans le désert ?",
+            answers: ["L'éléphant", "Le dromadaire", "Le pingouin", "Le panda"],
+            correct: 1,
+            explanation: "Le dromadaire (chameau à une bosse) est parfaitement adapté au désert. Il peut survivre plusieurs jours sans boire, supporter des températures extrêmes et marcher sur le sable sans s'enfoncer grâce à ses larges coussinets."
+        },
+        {
+            question: "Comment appelle-t-on un point d'eau dans le désert ?",
+            answers: ["Une mare", "Un lac", "Une oasis", "Une source"],
+            correct: 2,
+            explanation: "Une oasis est un point d'eau dans le désert où la vie est possible. On y trouve des palmiers-dattiers, des cultures et des villages. Les oasis sont essentielles pour les habitants et les voyageurs."
+        },
+        {
+            question: "Quel vêtement traditionnel portent les hommes saoudiens ?",
+            answers: ["Le kimono", "Le kilt", "La thobe", "Le poncho"],
+            correct: 2,
+            explanation: "La thobe (ou dishdasha) est une longue tunique blanche portée par les hommes. Elle protège du soleil et de la chaleur tout en permettant à l'air de circuler. Le blanc reflète la chaleur du soleil."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function startQuiz() {
+        document.querySelector('.welcome-screen').classList.remove('active');
+        document.querySelector('.quiz-screen').classList.add('active');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1} sur ${questions.length}`;
+        document.getElementById('question').textContent = q.question;
+        document.getElementById('progressBar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+        
+        const answersDiv = document.getElementById('answers');
+        answersDiv.innerHTML = '';
+        
+        q.answers.forEach((answer, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.textContent = answer;
+            btn.onclick = () => checkAnswer(index);
+            answersDiv.appendChild(btn);
+        });
+
+        document.getElementById('explanation').classList.remove('show');
+    }
+
+    function checkAnswer(selected) {
+        const q = questions[currentQuestion];
+        const buttons = document.querySelectorAll('.answer-btn');
+        
+        buttons.forEach((btn, index) => {
+            btn.disabled = true;
+            if (index === q.correct) {
+                btn.classList.add('correct');
+            } else if (index === selected && selected !== q.correct) {
+                btn.classList.add('incorrect');
+            }
+        });
+
+        if (selected === q.correct) {
+            score++;
+        }
+
+        document.getElementById('explanationText').textContent = q.explanation;
+        document.getElementById('explanation').classList.add('show');
+
+        setTimeout(() => {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }, 4000);
+    }
+
+    function showResults() {
+        document.querySelector('.quiz-screen').classList.remove('active');
+        document.querySelector('.results-screen').classList.add('active');
+        
+        const percentage = (score / questions.length) * 100;
+        document.getElementById('finalScore').textContent = `${score} / ${questions.length}`;
+        
+        let message = '';
+        let trophy = '';
+        
+        if (percentage === 100) {
+            message = "Parfait ! Tu es un(e) expert(e) des déserts chauds ! 🌟";
+            trophy = '🥇';
+        } else if (percentage >= 80) {
+            message = "Excellent ! Tu connais très bien ton chapitre ! 🎉";
+            trophy = '🥈';
+        } else if (percentage >= 60) {
+            message = "Bien joué ! Continue à réviser pour être au top ! 💪";
+            trophy = '🥉';
+        } else {
+            message = "Pas mal ! Relis ton cours et réessaye ! 📚";
+            trophy = '🌟';
+        }
+        
+        document.querySelector('.trophy').textContent = trophy;
+        document.getElementById('message').textContent = message;
+    }
+</script>
+```
+
+</body>
+</html>
